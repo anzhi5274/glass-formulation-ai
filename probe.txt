@@ -1,0 +1,3 @@
+﻿C:\Users\Y\AppData\Local\Programs\Python\Python312\python.exe
+C:\Users\Y\AppData\Roaming\Python\Python312\site-packages
+no_user_site 0

@@ -1,0 +1,9 @@
+﻿Collecting pyyaml
+  Downloading pyyaml-6.0.4-cp312-cp312-win_amd64.whl.metadata (2.4 kB)
+Collecting pydantic>=2.0
+  Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+     ------------------------------------- 144.0/144.0 kB 31.6 kB/s eta 0:00:00
+Collecting pytest
+  Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting annotated-types>=0.6.0 (from pydantic>=2.0)
+  Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)

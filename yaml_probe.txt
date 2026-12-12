@@ -1,0 +1,10 @@
+﻿python.exe : Traceback (most recent call last):
+所在位置 行:1 字符: 106
++ ... ython.exe'; & $py -c "import yaml, pydantic; print('OK', yaml.__versi ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteExceptio 
+   n
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'yaml'

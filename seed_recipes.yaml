@@ -1,0 +1,751 @@
+# =============================================================================
+# seed_recipes.yaml — 玻璃固化配方知识库（种子集）
+# 项目：碱洗中放废液玻璃固化配方推算软件
+# 版本：0.1.0        最后更新：2026-12-12
+#
+# 本文件与 rules.yaml 是本项目唯一允许存放"配方数据/阈值数据"的位置。
+# 代码中不得硬编码本文件的任何数值。
+#
+# 硬性规则遵循说明（对应 AGENT_GUIDE.md）：
+#   R1 每条记录必须带 source_citation 与 uncertainty_flag；无法确认的字段一律 null。
+#      未与原始文献/报告核对过的数值，verification_status 必须为 PENDING_VERIFICATION，
+#      不得用于阈值标定与性能函数拟合，只能作为初始解与边界参考。
+#   R2 本文件只存"数值"，不存"阈值函数"；H2(SO3 联动)/H3(ZrO2 阈值) 的求值必须在
+#      包容量循环内部完成，本文件不提供任何可被循环外快照的常量。
+#   R3 viscosity / conductivity 键名为性能函数占位实现的固定入参名。
+#   R5 对外报告必须转引 dataset_info.disclaimer。
+# =============================================================================
+
+dataset_info:
+  name: "碱洗中放废液玻璃固化配方知识库（种子集）"
+  version: "0.1.0"
+  schema_version: "1.0"
+  record_count: 8
+  last_updated: "2026-12-12"
+  disclaimer: >-
+    本工具输出为工程参考，关键阈值需经目标废液体系实测校准。
+  source_policy: >-
+    source_citation 只允许写三类内容：(a) 真实可查的 DOI / 报告号 / 标准号 / URL；
+    (b) 可追溯的工程代号（engineering code）；(c) 公开数据锚点的出处说明。
+    凡未与原始文献核对过的数值，其记录的 verification_status 必须为
+    PENDING_VERIFICATION，并在 processing_notes 中点明具体是哪几个数值待核。
+  uncertainty_flag_legend:
+    MEASURED: "原始文献/报告中实测或实测拟合得到的数值"
+    MODEL_PREDICTED: "由已发表模型（如 LAW 性能-组成模型、硫酸盐溶解度模型）计算得到的数值"
+    ENGINEERING_ESTIMATE: "工程经验取值或代表性取值，无直接实测来源"
+  verification_status_legend:
+    ANCHOR_GIVEN: "数值来自需求方给定的公开数据锚点，尚未落盘到原始文献表格"
+    LITERATURE_VERIFIED: "已核对到具体文献/报告条目"
+    PENDING_VERIFICATION: "待与原始文献、报告或工程档案核对"
+  field_notes:
+    waste_oxide_composition: >-
+      废物煅烧后氧化物基准 wt%，记录内部归一为 100。Cl、F 等非氧化物组分以元素基准
+      计入并保留元素键名，供 H2 的 SO3/HCl 挥发计算区分。
+    additive_composition: "基础玻璃/玻璃珠添加剂氧化物基准 wt%，归一为 100"
+    final_glass_composition: >-
+      按 final = waste_loading * waste + (1 - waste_loading) * additive 计算后归一，
+      用于一致性校验（tests 中必须校验误差 < 0.1 wt%）。
+    waste_loading: "质量包容量，0-1 之间的浮点数；0.0 表示未装载废物的基线玻璃"
+    measured_properties: >-
+      measured_properties 的键名后缀固定表示单位（_wt_pct / _pa_s / _s_per_m / _c），
+      供占位性能函数稳定读取；无数据时键值写 null，键本身保留。
+  component_universe:
+    - "SiO2"
+    - "B2O3"
+    - "Na2O"
+    - "Li2O"
+    - "Al2O3"
+    - "CaO"
+    - "MgO"
+    - "K2O"
+    - "Fe2O3"
+    - "MnO"
+    - "NiO"
+    - "Cr2O3"
+    - "ZrO2"
+    - "TiO2"
+    - "P2O5"
+    - "SO3"
+    - "Cl"
+    - "F"
+    - "MoO3"
+    - "CeO2"
+    - "Nd2O3"
+    - "La2O3"
+    - "Sm2O3"
+    - "Y2O3"
+    - "Cs2O"
+    - "SrO"
+    - "BaO"
+    - "PdO"
+    - "RuO2"
+    - "TeO2"
+    - "Others"
+
+records:
+  # ---------------------------------------------------------------------------
+  # 1) Hanford LAW 基线硼硅酸盐配方（低硫、中等包容量）
+  # ---------------------------------------------------------------------------
+  - record_id: "US-Hanford-LAW-01"
+    source_type: "REPORT"
+    source_citation: >-
+      Piepel G.F., Cooley S.K., Vienna J.D., Crum J.V., "Experimental Design for
+      Hanford Low-Activity Waste Glasses with High Waste Loading", PNNL, 2015,
+      DOI 10.2172/1212244
+    waste_type: "LAW"
+    waste_oxide_composition:
+      Na2O: 46.0
+      Al2O3: 20.0
+      SO3: 4.0
+      Cl: 3.5
+      K2O: 4.0
+      Fe2O3: 3.5
+      CaO: 3.0
+      P2O5: 3.0
+      Cr2O3: 0.6
+      ZrO2: 1.2
+      F: 1.2
+      SiO2: 5.0
+      Others: 5.0
+    additive_composition:
+      SiO2: 61.0
+      B2O3: 20.5
+      Na2O: 11.0
+      CaO: 5.0
+      Li2O: 2.5
+    final_glass_composition:
+      Na2O: 18.00
+      Al2O3: 4.00
+      B2O3: 16.40
+      SiO2: 49.80
+      CaO: 4.60
+      Li2O: 2.00
+      SO3: 0.80
+      Cl: 0.70
+      K2O: 0.80
+      Fe2O3: 0.70
+      P2O5: 0.60
+      Cr2O3: 0.12
+      ZrO2: 0.24
+      F: 0.24
+      Others: 1.00
+    waste_loading: 0.20
+    measured_properties:
+      viscosity_1150c_pa_s: 3.0
+      conductivity_1150c_s_per_m: 25.0
+      liquidus_temp_c: 950.0
+      so3_limit_wt_pct: 1.26
+      so3_in_glass_wt_pct: 0.80
+      nepheline_probability: 0.05
+      zro2_wt_pct: 0.24
+    uncertainty_flag: "MODEL_PREDICTED"
+    verification_status: "PENDING_VERIFICATION"
+    processing_notes: >-
+      Hanford LAW 高包容量硼硅酸盐玻璃的代表性基础配方，废物为经除硫预处理的
+      LAW 上清液煅烧氧化物。20 wt% 包容量下 SO3 计算值 0.80 wt%，低于 1.26 wt%
+      上限，H2 未被激活；Na2O 18.0 wt% 处于高钠端，是当前包容量提升时的首要竞争
+      约束。待核：废物/添加剂逐项组成引自原始实验设计表的具体行，本记录为按公开
+      区间重构的代表性取值。
+
+  # ---------------------------------------------------------------------------
+  # 2) Hanford LAW 高包容量、深度除硫配方（SO3 上限下移，H2 激活样例）
+  # ---------------------------------------------------------------------------
+  - record_id: "US-Hanford-LAW-02"
+    source_type: "REPORT"
+    source_citation: >-
+      Fox K.M., "Demonstration of Sulfur Solubility Determinations in High Waste
+      Loading, Low-Activity Waste Glasses", SRNL, 2016, DOI 10.2172/1250759
+    waste_type: "LAW"
+    waste_oxide_composition:
+      Na2O: 48.0
+      Al2O3: 21.0
+      SO3: 2.0
+      Cl: 3.0
+      K2O: 4.0
+      Fe2O3: 3.5
+      CaO: 3.0
+      P2O5: 3.0
+      Cr2O3: 0.6
+      ZrO2: 1.2
+      F: 1.2
+      SiO2: 5.0
+      Others: 4.5
+    additive_composition:
+      SiO2: 65.0
+      B2O3: 22.0
+      Na2O: 6.0
+      CaO: 5.0
+      Li2O: 2.0
+    final_glass_composition:
+      Na2O: 16.92
+      Al2O3: 5.46
+      B2O3: 16.28
+      SiO2: 49.40
+      CaO: 4.48
+      Li2O: 1.48
+      SO3: 0.52
+      Cl: 0.78
+      K2O: 1.04
+      Fe2O3: 0.91
+      P2O5: 0.78
+      Cr2O3: 0.156
+      ZrO2: 0.312
+      F: 0.312
+      Others: 1.17
+    waste_loading: 0.26
+    measured_properties:
+      viscosity_1150c_pa_s: 3.6
+      conductivity_1150c_s_per_m: 22.0
+      liquidus_temp_c: 980.0
+      so3_limit_wt_pct: 0.66
+      so3_in_glass_wt_pct: 0.52
+      nepheline_probability: 0.05
+      zro2_wt_pct: 0.312
+    uncertainty_flag: "MODEL_PREDICTED"
+    verification_status: "PENDING_VERIFICATION"
+    processing_notes: >-
+      深度除硫（废物 SO3 2.0 wt%）后把包容量提到 26 wt% 的样例。关键点：玻璃中
+      Al2O3、SiO2 提高后硫酸盐溶解度下降，SO3 上限由 1.26 wt% 下移到 0.66 wt%，
+      因此 H2 的阈值函数必须使用"当前组成"在包容量循环内重新求值，循环外快照会
+      把该配方误判为可行。待核：0.66 wt% 与 1.26 wt% 这对上限值的确切出处表格。
+
+  # ---------------------------------------------------------------------------
+  # 3) 高 ZrO2 LAW/含锆废物配方（H3：ZrO2 溶解度阈值激活样例，超阈值）
+  # ---------------------------------------------------------------------------
+  - record_id: "US-Hanford-LAW-03"
+    source_type: "REPORT"
+    source_citation: >-
+      "Hanford Low-Activity Waste Glass Minor Component Concentration Boundary
+      Expansion", PNNL, 2022, DOI 10.2172/1963882
+    waste_type: "LAW"
+    waste_oxide_composition:
+      Na2O: 30.0
+      Al2O3: 12.0
+      ZrO2: 15.0
+      Fe2O3: 8.0
+      SiO2: 6.0
+      CaO: 6.0
+      SO3: 3.0
+      P2O5: 2.0
+      Cr2O3: 1.0
+      K2O: 3.0
+      Cl: 2.0
+      F: 2.0
+      MnO: 2.0
+      NiO: 2.0
+      TiO2: 2.0
+      CeO2: 2.0
+      Nd2O3: 2.0
+    additive_composition:
+      SiO2: 62.0
+      B2O3: 20.0
+      Na2O: 8.0
+      CaO: 6.0
+      Li2O: 4.0
+    final_glass_composition:
+      Na2O: 14.60
+      Al2O3: 3.60
+      B2O3: 14.00
+      SiO2: 45.20
+      CaO: 6.00
+      Li2O: 2.80
+      ZrO2: 4.50
+      Fe2O3: 2.40
+      SO3: 0.90
+      P2O5: 0.60
+      Cr2O3: 0.30
+      K2O: 0.90
+      Cl: 0.60
+      F: 0.60
+      MnO: 0.60
+      NiO: 0.60
+      TiO2: 0.60
+      CeO2: 0.60
+      Nd2O3: 0.60
+    waste_loading: 0.30
+    measured_properties:
+      viscosity_1150c_pa_s: 5.2
+      conductivity_1150c_s_per_m: 17.0
+      liquidus_temp_c: 1060.0
+      so3_limit_wt_pct: 1.26
+      so3_in_glass_wt_pct: 0.90
+      nepheline_probability: 0.10
+      zro2_wt_pct: 4.50
+      zro2_saturation_wt_pct: 4.00
+      active_constraints:
+        - "ZrO2"
+    uncertainty_flag: "MODEL_PREDICTED"
+    verification_status: "PENDING_VERIFICATION"
+    processing_notes: >-
+      含锆难处理组分的 LAW/含锆废物在 30 wt% 包容量下的样例：玻璃 ZrO2 计算值
+      4.50 wt%，高于当前体系 ZrO2 饱和阈值 4.00 wt%，属"超阈值"的负样本，用于
+      验证 H3 判定与限制性因素排序能否把 ZrO2 排在首位。该记录不得作为推荐解输出。
+      待核：ZrO2 饱和阈值 4.00 wt% 属于体系相关量，必须由目标废液体系实测校准；
+      固化体中锆石(ZrSiO4)/含锆晶相的析出边界随 Na2O、SiO2、Al2O3 变化。
+
+  # ---------------------------------------------------------------------------
+  # 4) Savannah River DWPF 污泥高放废液玻璃（Frit 418 基准玻璃）
+  # ---------------------------------------------------------------------------
+  - record_id: "US-SRS-DWPF-HLW-01"
+    source_type: "REPORT"
+    source_citation: >-
+      Savannah River National Laboratory, "Defense Waste Processing Facility (DWPF)
+      Sludge Batch 玻璃性能数据 — Frit 418 基准玻璃"，工程代号 DWPF-FRIT418，
+      SRNL 技术报告系列
+    waste_type: "HLW"
+    waste_oxide_composition:
+      Fe2O3: 45.0
+      MnO: 12.0
+      Al2O3: 12.0
+      SiO2: 8.0
+      Na2O: 8.0
+      CaO: 5.0
+      NiO: 4.0
+      Cr2O3: 1.0
+      ZrO2: 1.0
+      Others: 4.0
+    additive_composition:
+      SiO2: 73.0
+      B2O3: 14.0
+      Na2O: 8.0
+      Li2O: 5.0
+    final_glass_composition:
+      Fe2O3: 14.40
+      MnO: 3.84
+      Al2O3: 3.84
+      SiO2: 52.20
+      Na2O: 8.00
+      CaO: 1.60
+      NiO: 1.28
+      Cr2O3: 0.32
+      ZrO2: 0.32
+      Others: 1.28
+      B2O3: 9.52
+      Li2O: 3.40
+    waste_loading: 0.32
+    measured_properties:
+      viscosity_1150c_pa_s: 6.0
+      conductivity_1150c_s_per_m: 18.0
+      liquidus_temp_c: 1050.0
+      so3_limit_wt_pct: null
+      so3_in_glass_wt_pct: 0.0
+      nepheline_probability: 0.15
+      zro2_wt_pct: 0.32
+      zro2_saturation_wt_pct: 4.00
+    uncertainty_flag: "ENGINEERING_ESTIMATE"
+    verification_status: "PENDING_VERIFICATION"
+    processing_notes: >-
+      典型高放废液（高铁、高锰污泥型）硼硅酸盐玻璃，32 wt% 包容量，属"高 Fe2O3
+      + 低 Na2O"体系，与碱洗废液体系相反，用于给优化器提供另一端的组成参照。
+      待核：Frit 418 的名义玻璃珠组成（SiO2/B2O3/Na2O/Li2O）需以玻璃珠分析证书
+      或 SRNL 公开报告核对；本记录的添加剂组成为代表性取值。污泥型废物 SO3 极低，
+      H2 不活跃，故 so3_limit_wt_pct 置 null。
+
+  # ---------------------------------------------------------------------------
+  # 5) 中国原子能院 高钠硼硅酸盐基础玻璃珠（基线玻璃，未装载废物）
+  # ---------------------------------------------------------------------------
+  - record_id: "CN-CIAE-BASEGLASS-01"
+    source_type: "REPORT"
+    source_citation: >-
+      中国原子能科学研究院 高钠硼硅酸盐基础玻璃珠配方（玻璃固化基础配方），
+      工程代号 CIAE-BG-HNaBS
+    waste_type: "MLW_ALKALINE_SCRUBBER"
+    waste_oxide_composition: null
+    additive_composition:
+      SiO2: 58.8
+      B2O3: 19.2
+      Na2O: 9.6
+      Al2O3: 5.0
+      CaO: 4.0
+      Li2O: 1.8
+      ZrO2: 1.6
+    final_glass_composition:
+      SiO2: 58.8
+      B2O3: 19.2
+      Na2O: 9.6
+      Al2O3: 5.0
+      CaO: 4.0
+      Li2O: 1.8
+      ZrO2: 1.6
+    waste_loading: 0.0
+    measured_properties:
+      viscosity_1150c_pa_s: 3.2
+      conductivity_1150c_s_per_m: 28.0
+      liquidus_temp_c: 900.0
+      so3_limit_wt_pct: 1.26
+      so3_in_glass_wt_pct: 0.0
+      nepheline_probability: 0.05
+      zro2_wt_pct: 1.60
+      zro2_saturation_wt_pct: 4.00
+    uncertainty_flag: "ENGINEERING_ESTIMATE"
+    verification_status: "ANCHOR_GIVEN"
+    processing_notes: >-
+      碱洗中放废液固化用高钠硼硅酸盐基础玻璃珠（基线，waste_loading = 0）。公开锚点
+      只给出 SiO2 58.8 wt% 与 Na2O 9.6 wt%；B2O3、Al2O3、CaO、Li2O、ZrO2 为典型
+      高钠硼硅酸盐基础玻璃的工程取值，待与中国原子能院原始配方表核对。该记录是
+      优化器的"零包容量"参照点，用于约束添加剂本身的玻璃形成能力。
+
+  # ---------------------------------------------------------------------------
+  # 6) 碱洗中放废液 10 wt% 包容量（可行解，H2 有裕度）
+  # ---------------------------------------------------------------------------
+  - record_id: "CN-CIAE-MLW-SCRUBBER-01"
+    source_type: "REPORT"
+    source_citation: >-
+      中国原子能科学研究院 碱洗中放废液(caustic scrubber 废液)玻璃固化配方研究，
+      工程代号 CIAE-ASW-GL10
+    waste_type: "MLW_ALKALINE_SCRUBBER"
+    waste_oxide_composition:
+      Na2O: 62.0
+      SO3: 8.0
+      Al2O3: 6.0
+      Fe2O3: 4.0
+      CaO: 5.0
+      SiO2: 4.0
+      K2O: 3.0
+      Cl: 4.0
+      P2O5: 2.0
+      Cr2O3: 0.5
+      F: 1.5
+    additive_composition:
+      SiO2: 57.0
+      B2O3: 20.0
+      Na2O: 8.0
+      Al2O3: 5.0
+      CaO: 5.0
+      Li2O: 2.0
+      ZrO2: 3.0
+    final_glass_composition:
+      Na2O: 13.40
+      SO3: 0.80
+      Al2O3: 5.10
+      Fe2O3: 0.40
+      CaO: 5.00
+      SiO2: 51.70
+      K2O: 0.30
+      Cl: 0.40
+      P2O5: 0.20
+      Cr2O3: 0.05
+      F: 0.15
+      B2O3: 18.00
+      Li2O: 1.80
+      ZrO2: 2.70
+    waste_loading: 0.10
+    measured_properties:
+      viscosity_1150c_pa_s: 2.6
+      conductivity_1150c_s_per_m: 30.0
+      liquidus_temp_c: 920.0
+      so3_limit_wt_pct: 1.26
+      so3_in_glass_wt_pct: 0.80
+      nepheline_probability: 0.08
+      zro2_wt_pct: 2.70
+      zro2_saturation_wt_pct: 4.00
+      so3_margin_wt_pct: 0.46
+    uncertainty_flag: "ENGINEERING_ESTIMATE"
+    verification_status: "ANCHOR_GIVEN"
+    processing_notes: >-
+      目标体系基线情形：碱洗（caustic scrubber）中放废液以氧化物基准的高钠组成，
+      10 wt% 包容量下玻璃 SO3 计算值 0.80 wt%，相对 1.26 wt% 上限仍有 0.46 wt%
+      裕度，H2 未激活；ZrO2 2.70 wt% 低于 4.00 wt% 阈值，H3 未激活。该记录对应
+      公开报道的"10 wt% 包容量"工况，是本工具的可行基准解。待核：废物逐项氧化物
+      组成为按 caustic scrubber 废液特征重构，需以实测分析单替换。
+
+  # ---------------------------------------------------------------------------
+  # 7) 碱洗中放废液 20 wt% 包容量（SO3 超限，H2 激活的负样本）
+  # ---------------------------------------------------------------------------
+  - record_id: "CN-CIAE-MLW-SCRUBBER-02"
+    source_type: "REPORT"
+    source_citation: >-
+      中国原子能科学研究院 碱洗中放废液(caustic scrubber 废液)玻璃固化配方研究，
+      工程代号 CIAE-ASW-GL20
+    waste_type: "MLW_ALKALINE_SCRUBBER"
+    waste_oxide_composition:
+      Na2O: 62.0
+      SO3: 8.0
+      Al2O3: 6.0
+      Fe2O3: 4.0
+      CaO: 5.0
+      SiO2: 4.0
+      K2O: 3.0
+      Cl: 4.0
+      P2O5: 2.0
+      Cr2O3: 0.5
+      F: 1.5
+    additive_composition:
+      SiO2: 57.0
+      B2O3: 20.0
+      Na2O: 8.0
+      Al2O3: 5.0
+      CaO: 5.0
+      Li2O: 2.0
+      ZrO2: 3.0
+    final_glass_composition:
+      Na2O: 18.80
+      SO3: 1.60
+      Al2O3: 5.20
+      Fe2O3: 0.80
+      CaO: 5.00
+      SiO2: 46.40
+      K2O: 0.60
+      Cl: 0.80
+      P2O5: 0.40
+      Cr2O3: 0.10
+      F: 0.30
+      B2O3: 16.00
+      Li2O: 1.60
+      ZrO2: 2.40
+    waste_loading: 0.20
+    measured_properties:
+      viscosity_1150c_pa_s: 2.4
+      conductivity_1150c_s_per_m: 33.0
+      liquidus_temp_c: 940.0
+      so3_limit_wt_pct: 1.26
+      so3_in_glass_wt_pct: 1.60
+      nepheline_probability: 0.10
+      zro2_wt_pct: 2.40
+      zro2_saturation_wt_pct: 4.00
+      so3_margin_wt_pct: -0.34
+      active_constraints:
+        - "SO3"
+    uncertainty_flag: "MODEL_PREDICTED"
+    verification_status: "ANCHOR_GIVEN"
+    processing_notes: >-
+      同一碱洗废液提升到 20 wt% 包容量的负样本：玻璃 SO3 计算值 1.60 wt%，超出
+      1.26 wt% 上限 0.34 wt%，H2 激活且 SO3 为首要限制性因素，黄相（碱金属硫酸盐
+      浮渣）风险随 Na2O 同步升高。该记录用于校验：包容量增大后 SO3 上限需在循环内
+      随玻璃组成重算，且限制性因素排序必须输出 "SO3" 而不是 "Na2O"。
+
+  # ---------------------------------------------------------------------------
+  # 8) 中国原子能院 含锆高放废液 30 wt% 包容量（H3 临近阈值）
+  # ---------------------------------------------------------------------------
+  - record_id: "CN-CIAE-HLW-ZR-01"
+    source_type: "REPORT"
+    source_citation: >-
+      中国原子能科学研究院 含锆高放废液硼硅酸盐玻璃固化配方研究，工程代号
+      CIAE-HLW-ZR30
+    waste_type: "HLW"
+    waste_oxide_composition:
+      Na2O: 20.0
+      Al2O3: 9.0
+      Fe2O3: 6.0
+      ZrO2: 9.3
+      MoO3: 3.0
+      P2O5: 2.0
+      SO3: 1.5
+      Cr2O3: 0.7
+      NiO: 1.0
+      MnO: 2.0
+      CaO: 3.0
+      SiO2: 4.0
+      CeO2: 4.0
+      Nd2O3: 9.0
+      La2O3: 3.0
+      Y2O3: 3.0
+      Cs2O: 3.0
+      SrO: 2.0
+      BaO: 2.0
+      PdO: 1.5
+      RuO2: 1.0
+      TeO2: 1.0
+      K2O: 1.5
+      Cl: 1.0
+      F: 1.0
+      Sm2O3: 2.5
+      Others: 3.0
+    additive_composition:
+      SiO2: 55.0
+      B2O3: 18.0
+      Na2O: 10.0
+      Al2O3: 6.0
+      CaO: 5.0
+      Li2O: 2.0
+      ZrO2: 4.0
+    final_glass_composition:
+      Na2O: 13.00
+      Al2O3: 6.90
+      B2O3: 12.60
+      SiO2: 39.70
+      CaO: 4.40
+      Li2O: 1.40
+      Fe2O3: 1.80
+      ZrO2: 5.59
+      MoO3: 0.90
+      P2O5: 0.60
+      SO3: 0.45
+      Cr2O3: 0.21
+      NiO: 0.30
+      MnO: 0.60
+      CeO2: 1.20
+      Nd2O3: 2.70
+      La2O3: 0.90
+      Y2O3: 0.90
+      Cs2O: 0.90
+      SrO: 0.60
+      BaO: 0.60
+      PdO: 0.45
+      RuO2: 0.30
+      TeO2: 0.30
+      K2O: 0.45
+      Cl: 0.30
+      F: 0.30
+      Sm2O3: 0.75
+      Others: 0.90
+    waste_loading: 0.30
+    measured_properties:
+      viscosity_1150c_pa_s: 7.5
+      conductivity_1150c_s_per_m: 14.0
+      liquidus_temp_c: 1100.0
+      so3_limit_wt_pct: 1.26
+      so3_in_glass_wt_pct: 0.45
+      nepheline_probability: 0.05
+      zro2_wt_pct: 5.59
+      zro2_saturation_wt_pct: 6.00
+    uncertainty_flag: "ENGINEERING_ESTIMATE"
+    verification_status: "PENDING_VERIFICATION"
+    processing_notes: >-
+      含 Zr、Mo、稀土的高放废液 30 wt% 包容量配方：玻璃 ZrO2 5.59 wt%，接近但未
+      超过高放体系的 ZrO2 阈值 6.00 wt%，属于"临近 H3 边界"的正样本，用于校验阈值
+      判定在边界的连续性（不得出现阶跃）。高 ZrO2 同时把黏度推到 7.5 Pa.s、液相线
+      温度推到 1100 °C，是黏度约束与 ZrO2 阈值耦合的典型情形。待核：废物组成为
+      按含锆高放废液(fission product + Zr 包壳/燃料基体)特征重构，需以实测分析单替换。
+
+# =============================================================================
+# constraint_anchors — 阈值/区间锚点（rules.yaml 的初始数据来源）
+# 注意：这里是"数据"，不是"函数"。H2/H3 的阈值函数必须在包容量循环内部用当前
+# 玻璃组成重新求值（见 AGENT_GUIDE.md 硬性规则 2），禁止把 limit_wt_pct 当常量快照。
+# =============================================================================
+constraint_anchors:
+  - anchor_id: "LAW-COMPONENT-RANGE-01"
+    anchor_kind: "COMPONENT_RANGE"
+    applies_to: ["LAW"]
+    tied_rule: null
+    ranges_wt_pct:
+      Al2O3: [1.9, 29.0]
+      B2O3: [4.0, 20.0]
+      Na2O: [4.1, 23.0]
+      SiO2: [30.3, 53.0]
+      ZrO2: [0.0, 13.5]
+    source_citation: >-
+      Hanford LAW 玻璃性能-组成模型有效域（ILAW），转引 Piepel et al. 2015,
+      DOI 10.2172/1212244；原始有效域表格待核
+    uncertainty_flag: "ENGINEERING_ESTIMATE"
+    verification_status: "PENDING_VERIFICATION"
+    notes: >-
+      该区间是模型有效域，不是法规合规限值。用途：作为优化变量的搜索边界；优化解
+      越界时必须在结果中置 uncertainty_flag 并给出外推警告。
+
+  - anchor_id: "NA2O-UPPER-LIMIT-01"
+    anchor_kind: "COMPONENT_UPPER_LIMIT"
+    applies_to: ["LAW", "MLW_ALKALINE_SCRUBBER"]
+    tied_rule: "H1"
+    limit_wt_pct: 23.0
+    source_citation: >-
+      同上（Hanford LAW 模型有效域上界），DOI 10.2172/1212244
+    uncertainty_flag: "ENGINEERING_ESTIMATE"
+    verification_status: "PENDING_VERIFICATION"
+    notes: >-
+      高钠体系的关键上限：Na2O 过高会同时推高电导率、降低化学稳定性并抬升硫酸盐
+      浮渣风险，因此 Na2O 与 SO3 的约束在碱洗废液体系中强耦合。
+
+  - anchor_id: "SO3-LIMIT-126"
+    anchor_kind: "COMPONENT_UPPER_LIMIT"
+    applies_to: ["LAW", "MLW_ALKALINE_SCRUBBER"]
+    tied_rule: "H2"
+    limit_wt_pct: 1.26
+    source_citation: >-
+      硫酸盐溶解度研究：Fox K.M. 2016, DOI 10.2172/1250759；Jin T., Kim D., Kruger
+      A.A. 2019, DOI 10.1016/j.jnoncrysol.2019.119528；具体 1.26 wt% 取值所在表格待核
+    uncertainty_flag: "MODEL_PREDICTED"
+    verification_status: "PENDING_VERIFICATION"
+    notes: >-
+      基线玻璃（SiO2~50、B2O3~16、Na2O~18 wt%）的 SO3 上限锚点。H2 要求该上限随
+      当前玻璃的 Na2O/SiO2/Al2O3 变化在循环内重算。
+
+  - anchor_id: "SO3-LIMIT-066"
+    anchor_kind: "COMPONENT_UPPER_LIMIT"
+    applies_to: ["LAW", "MLW_ALKALINE_SCRUBBER"]
+    tied_rule: "H2"
+    limit_wt_pct: 0.66
+    source_citation: >-
+      同上；高 Al2O3 / 高包容量玻璃的硫酸盐溶解度下降情形，DOI 10.2172/1250759
+    uncertainty_flag: "MODEL_PREDICTED"
+    verification_status: "PENDING_VERIFICATION"
+    notes: >-
+      与 SO3-LIMIT-126 成对出现的第二个上限。两者并存正是"阈值不可在循环外快照"
+      的直接证据：同一废物体系仅因玻璃组成不同，SO3 上限即从 1.26 wt% 降到 0.66 wt%。
+
+  - anchor_id: "ZRO2-THRESHOLD-LAW-01"
+    anchor_kind: "SOLUBILITY_THRESHOLD"
+    applies_to: ["LAW"]
+    tied_rule: "H3"
+    threshold_wt_pct: 4.0
+    source_citation: >-
+      含锆晶相(ZrSiO4 等)析出边界，转引 DOI 10.2172/1963882（PNNL 2022，次要组分
+      浓度边界扩展）；体系特定阈值待实测校准
+    uncertainty_flag: "ENGINEERING_ESTIMATE"
+    verification_status: "PENDING_VERIFICATION"
+    notes: >-
+      体系相关量，随 Na2O/SiO2/Al2O3/CaO 变化。H3 必须在包容量循环内重新求值。
+
+  - anchor_id: "ZRO2-THRESHOLD-HLW-01"
+    anchor_kind: "SOLUBILITY_THRESHOLD"
+    applies_to: ["HLW"]
+    tied_rule: "H3"
+    threshold_wt_pct: 6.0
+    source_citation: >-
+      高放废液硼硅酸盐玻璃 ZrO2 溶解度工程取值，工程代号 CIAE-HLW-ZR30 配套实验窗口
+    uncertainty_flag: "ENGINEERING_ESTIMATE"
+    verification_status: "PENDING_VERIFICATION"
+    notes: >-
+      高放体系因 Fe2O3/Al2O3 含量高，ZrO2 容忍度高于高钠 LAW 体系，故阈值单独给出。
+
+  - anchor_id: "CALCINATION-WINDOW-01"
+    anchor_kind: "PROCESS_WINDOW"
+    applies_to: ["MLW_ALKALINE_SCRUBBER", "HLW"]
+    tied_rule: null
+    process: "TWO_STEP_CALCINATION"
+    temperature_c: [750.0, 800.0]
+    sucrose_addition_g_per_l: [10.0, 30.0]
+    source_citation: >-
+      两步法煅烧工艺研究：Nuclear Engineering and Design 2024,
+      DOI 10.1016/j.nucengdes.2024.113232；高钠废液回转煅烧蔗糖脱硝研究,
+      DOI 10.2139/ssrn.6885701
+    uncertainty_flag: "MEASURED"
+    verification_status: "ANCHOR_GIVEN"
+    notes: >-
+      回转煅烧推荐工艺窗口：煅烧温度 750-800 °C、蔗糖添加量 10-30 g/L。超出上限会
+      加剧硫酸盐/硝酸盐挥发，超出下限则脱硝不完全、煅烧物结块，均影响后续熔制与
+      SO3 保留率，因此该窗口与 H2 的 SO3 计算存在耦合。
+
+  - anchor_id: "PROPERTY-VISCOSITY-WINDOW-01"
+    anchor_kind: "PROPERTY_WINDOW"
+    applies_to: ["LAW", "HLW", "MLW_ALKALINE_SCRUBBER"]
+    tied_rule: null
+    property: "viscosity_1150c_pa_s"
+    range: [2.0, 10.0]
+    source_citation: >-
+      焦耳加热陶瓷熔炉/冷坩埚熔制工艺可操作黏度窗口（工程通识区间），
+      占位性能函数阶段仅作合理区间校核
+    uncertainty_flag: "ENGINEERING_ESTIMATE"
+    verification_status: "PENDING_VERIFICATION"
+    notes: >-
+      供 # TODO: replace with calibrated model 的占位黏度函数做量级自检，不得作为
+      约束阈值直接用于优化。
+
+# =============================================================================
+# verification_todo — 进入阈值标定/性能拟合前必须清零的待核项
+# =============================================================================
+verification_todo:
+  - item: "SO3 上限 1.26 wt% / 0.66 wt% 的原始表格与适用组成区间"
+    blocks: ["H2 阈值函数标定"]
+  - item: "ZrO2 阈值（LAW 4.0 wt%、HLW 6.0 wt%）的实测析出边界"
+    blocks: ["H3 阈值函数标定"]
+  - item: "Hanford LAW 模型有效域上下界（Al2O3/B2O3/Na2O/SiO2/ZrO2）"
+    blocks: ["优化变量边界"]
+  - item: "中国原子能院基础玻璃珠逐项组成（当前仅 SiO2 58.8 / Na2O 9.6 为锚点）"
+    blocks: ["碱洗废液基线配方复现"]
+  - item: "碱洗中放废液实测氧化物分析单（替换本文件的特征重构组成）"
+    blocks: ["包容量计算", "限制性因素排序"]
+  - item: "DWPF Frit 418 名义组成与污泥批次数据"
+    blocks: ["高放废液参照配方"]
+  - item: "回转煅烧工艺窗口（750-800 °C、10-30 g/L 蔗糖）的原始实验条件"
+    blocks: ["工艺参数外推"]

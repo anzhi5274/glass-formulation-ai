@@ -1,0 +1,41 @@
+# =============================================================================
+# rules.yaml —— 组成约束规则（阈值的唯一来源）
+#
+# 求解器（src/solver.py -> GlassFormulationSolver）只从本文件读取约束上限，
+# Python 代码中不再硬编码任何阈值数值。
+#
+# 字段说明：
+#   max_limit          约束上限（wt%）。当 depends_on_L 为 true 时，它同时是
+#                      L = 0 处的基准上限，作为插值锚点使用。
+#   depends_on_L       true 表示上限随废物包容量 L 变化（H2 包容量联动）。
+#   limit_at_L_<L>     包容量锚点：键名里的 <L> 用下划线代替小数点，
+#                      例如 limit_at_L_0_2 表示 L = 0.20 处的上限。
+#                      求解器在相邻锚点之间线性插值，超出端点范围按端点值夹取。
+#   applies_to         适用废物类型（与 seed_recipes.yaml 的 waste_type 对齐）。
+#   anchor_id          对应的 seed_recipes.yaml -> constraint_anchors 锚点记录。
+#   source_citation    硬性规则 1：阈值必须可溯源。
+#   uncertainty_flag   硬性规则 1：MEASURED / MODEL_PREDICTED / ENGINEERING_ESTIMATE。
+# =============================================================================
+constraints:
+  Na2O:
+    max_limit: 35.0
+    depends_on_L: false
+    applies_to: ["LAW", "MLW_ALKALINE_SCRUBBER"]
+    anchor_id: "NA2O-UPPER-LIMIT-01"
+    source_citation: >-
+      Hanford LAW 玻璃性能-组成模型有效域（ILAW）上界，转引
+      Piepel et al. 2015, DOI 10.2172/1212244；见 seed_recipes.yaml
+      锚点 NA2O-UPPER-LIMIT-01（原始有效域表格待核）
+    uncertainty_flag: "ENGINEERING_ESTIMATE"
+
+  SO3:
+    max_limit: 1.26
+    depends_on_L: true
+    limit_at_L_0_2: 0.8
+    applies_to: ["LAW", "MLW_ALKALINE_SCRUBBER"]
+    anchor_id: "SO3-LIMIT-126"
+    source_citation: >-
+      硫酸盐溶解度研究：Fox K.M. 2016, DOI 10.2172/1250759；高 Al2O3 /
+      高包容量玻璃的硫酸盐溶解度下降参照 SO3-LIMIT-066（0.66 wt%）。
+      limit_at_L_0_2 = 0.8 wt% 为需求方给定的包容量联动占位值，待实测校准
+    uncertainty_flag: "ENGINEERING_ESTIMATE"
